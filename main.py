@@ -24,8 +24,8 @@ from trl import GRPOConfig
 from config import CONFIG
 from data_utils.commom_util import collate_fn, define_task_data_func
 from DyMETrainer import DyMETrainer
-from reward_utils.checker import RewardCalculator
-from reward_utils.refiner import ContextRefiner
+from reward_utils.checker import RewardCalculator, RewardCalculatorLocal
+from reward_utils.refiner import ContextRefiner, ContextRefinerLocal
 
 
 def setup_accelerator_and_wandb(bf16) -> Accelerator:
@@ -65,7 +65,7 @@ def load_model_and_processor(model_config: Dict[str, Any]):
     )
 
     # Freeze the vision tower to save memory and computation
-    # model.base_model.vision_tower.requires_grad_(False)
+    model.base_model.vision_tower.requires_grad_(False)
 
     processor = AutoProcessor.from_pretrained(model_id)
     processor.tokenizer.padding_side = "left"
@@ -126,8 +126,11 @@ def main():
     train_dataset, eval_dataset = prepare_datasets(task, dataset_config)
 
     # 5. Initialize Reward Calculator
-    checker = RewardCalculator(rl_config, client_config.copy(), gpu_id=device_id)
-    refiner = ContextRefiner(rl_config, client_config.copy(), gpu_id=device_id)
+    # checker = RewardCalculator(rl_config, client_config.copy(), gpu_id=device_id)
+    # refiner = ContextRefiner(rl_config, client_config.copy(), gpu_id=device_id)
+
+    checker = RewardCalculatorLocal(rl_config, client_config.copy(), gpu_id=device_id)
+    refiner = ContextRefinerLocal(rl_config, client_config.copy(), gpu_id=device_id)
     # 6. Define Training Arguments
     training_args = GRPOConfig(**training_config['dyme_args'])
 
@@ -149,6 +152,12 @@ def main():
     # 8. Start Training
     dyme_trainer.train()
 
-
+    output_dir = training_args.output_dir
+    output_dir = os.path.join(output_dir, "final_checkpoint")
+    dyme_trainer.save_model(output_dir)
+    # 确保只有主进程保存 processor 等非模型文件
+    if accelerator.is_main_process:
+        processor.save_pretrained(output_dir)
+        print(f"Model and processor saved to {output_dir}")
 if __name__ == "__main__":
     main()
