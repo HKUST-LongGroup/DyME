@@ -2,7 +2,7 @@
 
 # ... (保留您之前的配置变量) ...
 REMOTE_USER="root"
-PROJECT_PATH="/path/to/code/DyME"
+PROJECT_PATH="Path/to/DyME"
 TRAIN_SCRIPT="main_rebuttal"
 SCRIPT_ARGS="--mode grpo"
 
