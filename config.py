@@ -3,7 +3,7 @@ import torch
 
 # ====== Model Configuration ======
 MODEL_CONFIG = {
-    "pretrained_model_path": "/path/to/sft-llavaov-chart/checkpoint-200",  # two-stage grpo
+    "pretrained_model_path": "/path/to/sft-llavaov-chart/checkpoint-400",  # two-stage grpo
     # "pretrained_model_path": "llava-hf/llava-onevision-qwen2-0.5b-ov-hf",  # two-stage grpo
     "use_flash_attention_2": True,
     "torch_dtype": "bfloat16",
@@ -31,8 +31,6 @@ TRAINING_CONFIG = {
         "save_strategy": "epoch",
         "weight_decay": 0.01,
         "warmup_steps": 0,
-        "eval_strategy": "steps",
-        "eval_steps": 10000,
         "beta": 0.0,  # GRPO specific
         "loss_type": 'grpo',  # GRPO specific
         "seed": 42,
@@ -52,13 +50,11 @@ TRAINING_CONFIG = {
         "save_strategy": "epoch",
         "weight_decay": 0.01,
         "warmup_steps": 0,
-        "eval_strategy": "steps",
-        "eval_steps": 10000,
         "seed": 42,
         "remove_unused_columns": False
     },
     "grpo_args":{
-        "output_dir": '/path/to/grpo-chart-llava',
+        "output_dir": '/path/to/grpo-chart-llava-beta',
         "logging_steps": 1,
         "num_generations": 4,  # RL 阶段可以生成多个响应进行比较
         "max_completion_length": 576,
@@ -74,9 +70,7 @@ TRAINING_CONFIG = {
         "save_strategy": "epoch",
         "weight_decay": 0.01,
         "warmup_steps": 0,
-        "eval_strategy": "steps",
-        "eval_steps": 10000,
-        "beta": 0.0,  # GRPO specific
+        "beta": 0.04,  # GRPO specific
         "loss_type": 'grpo',  # GRPO specific
         "seed": 42,
     }
@@ -92,7 +86,7 @@ RL_CONFIG = {
 CLIENT_CONFIG = {
     "client_type": "openai",  # 客户端主机地址
     "api_key": "none",  # 客户端主机
-    "api_base": "http://127.0.0.1:%s/v1",  # 客户端，如果是本地服务需要预留端口
+    "api_base": "http://xx.xx.xx.xx:%s/v1",  # 客户端，如果是本地服务需要预留端口
     "timeout": 60,  # 请求超时时间
     "model_id": "Qwen/Qwen2.5-14B-Instruct-AWQ",  # 使用的模型ID
     "init_port": 23333, # 或者none代表在线服务

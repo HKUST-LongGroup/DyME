@@ -6,6 +6,7 @@ set -e
 # --- 用户配置区 ---
 # 确保这个列表和你的 launch_all.sh 脚本完全一致
 readonly WORKER_HOSTS=(
+#    "xx.xx.xx.xx"
     "xx.xx.xx.xx"
     "xx.xx.xx.xx"
     "xx.xx.xx.xx"
@@ -17,7 +18,7 @@ readonly WORKER_HOSTS=(
 # 您的登录用户名
 readonly REMOTE_USER="root"
 # 确保这个脚本名和你启动的脚本名完全一致
-readonly TRAIN_SCRIPT="main_rebuttal"
+readonly TRAIN_SCRIPT="main_change"
 
 # --- 脚本执行区 ---
 

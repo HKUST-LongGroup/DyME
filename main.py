@@ -9,7 +9,7 @@ This script handles:
 4. Preparing the training and evaluation datasets.
 5. Setting up and running the GPRO trainer.
 """
-
+import argparse
 import os
 from functools import partial
 from typing import Dict, Any
@@ -106,6 +106,22 @@ def main():
     """
     Main function to orchestrate the model training pipeline.
     """
+
+    parser = argparse.ArgumentParser(description="Train a Llava model using either SFT or GRPO.")
+
+    parser.add_argument(
+        '--config', type=str, default='norm',
+        help="config file to use: 'norm' or 'llavacot'..."
+    )
+    args = parser.parse_args()
+    config_select = args.config
+
+    if config_select == 'norm':
+        from config import CONFIG
+    elif config_select == 'llavacot':
+        from config_llavacot import CONFIG
+    elif config_select == 'low':
+        from config_low import CONFIG
 
     # 1. Load Configurations
     model_config = CONFIG['model']

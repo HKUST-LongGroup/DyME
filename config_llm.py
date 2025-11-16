@@ -3,64 +3,43 @@ import torch
 
 # ====== Model Configuration ======
 MODEL_CONFIG = {
-    "pretrained_model_path": "HuggingFaceTB/SmolVLM-500M-Instruct",  # 预训练模型路径
-    "use_flash_attention_2": True,
+    "pretrained_model_path": "Qwen/Qwen2.5-0.5B-Instruct",  # two-stage grpo
+    "use_flash_attention_2": False,
     "torch_dtype": "bfloat16",
 }
 
 # ====== Training Configuration ======
 TRAINING_CONFIG = {
-    "task": 'chart',
+    "task": 'math_lm',
     "num_gpus": 8,  # 使用的 GPU 数量
     "num_client": 8,  # 并发客户端数量，通常与 GPU 数量相同
     # RL阶段的参数 (根据原脚本的rl_args)
     "dyme_args": {
-        "output_dir": os.path.join('output', "test"),
+        "output_dir": '/path/to/dyme-qwen25-GSM8K-new',
         "logging_steps": 1,
-        "num_generations": 4,  # RL 阶段可以生成多个响应进行比较
-        "max_completion_length": 300,
-        "per_device_train_batch_size": 1,
-        "gradient_accumulation_steps": 16,
-        "num_train_epochs": 10,
-        "learning_rate": 8e-5,
-        "bf16": True,  # 使用 bf16 而不是 fp16
-        "gradient_checkpointing": False,
-        "ddp_find_unused_parameters": False,
-        "max_grad_norm": 1.0,
-        "save_steps": 100,
-        "weight_decay": 0.01,
-        "warmup_steps": 0,
-        "eval_strategy": "steps",
-        "eval_steps": 10000,
-        "beta": 0.0,  # GRPO specific
-        "loss_type": 'grpo',  # GRPO specific
-        "seed": 42,
-    },
-    "sft_args": {
-        "output_dir": '/path/to/sft-llavaov-chart',
-        "logging_steps": 1,
-        "per_device_train_batch_size": 2,
-        "gradient_accumulation_steps": 4,
+        "num_generations": 16,  # RL 阶段可以生成多个响应进行比较
+        "max_completion_length": 1024,
+        "per_device_train_batch_size": 8,
+        "gradient_accumulation_steps": 8,
         "num_train_epochs": 10,
         "learning_rate": 1e-5,
         "bf16": True,  # 使用 bf16 而不是 fp16
         "gradient_checkpointing": False,
         "ddp_find_unused_parameters": False,
         "max_grad_norm": 1.0,
-        "save_steps": 100,
+        "save_strategy": "epoch",
         "weight_decay": 0.01,
         "warmup_steps": 0,
-        "eval_strategy": "steps",
-        "eval_steps": 10000,
+        "beta": 0.0,  # GRPO specific
+        "loss_type": 'grpo',  # GRPO specific
         "seed": 42,
-        "remove_unused_columns": False
-    }
+    },
 
 }
 
 RL_CONFIG = {
     "answer_flag": "Answer:",
-    "end_flag": "<end_of_utterance>"
+    "end_flag": "<|im_end|>"
 }
 
 # ====== Client Configuration for Reward Calculation ======
@@ -76,9 +55,9 @@ CLIENT_CONFIG = {
 
 # ====== Dataset Configuration ======
 DATASET_CONFIG = {
-    # "train_dataset": "/chartqa_output/json/train_new_prerefine.json",  # 训练数据路径
-    "train_dataset": "/path/to/data/chartqa_output/json/train_new_prerefine.json",  # 训练数据路径
-    "eval_dataset": "HuggingFaceM4/ChartQA",  # 验证数据路径
+    "train_dataset": "/path/to/data/lm_math/json/train.json",  # 训练数据路径
+    # 训练数据路径
+    "eval_dataset": "openai/gsm8k",  # 验证数据路径
 }
 
 # ====== Full Configuration ======
