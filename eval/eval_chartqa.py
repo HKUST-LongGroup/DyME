@@ -49,6 +49,14 @@ model_id = '/path/to/grpo-llavaov-chart-low/checkpoint-420'
 
 model_id = '/path/to/dyme-llavaov-chart-change1-09/final_checkpoint'
 
+model_id = '/path/to/dyme-llavaov-chart-change2/final_checkpoint'
+
+model_id = '/path/to/dyme-llavaov-chart-change3/final_checkpoint'
+
+model_id = '/path/to/dyme-k-16/checkpoint-108'
+
+model_id = '/path/to/dyme-k-8/final_checkpoint'
+model_id = '/path/to/dyme-k-16/checkpoint-882'
 config = AutoConfig.from_pretrained(model_id, trust_remote_code=True)
 tokenizer = AutoTokenizer.from_pretrained(model_id, config=config, trust_remote_code=True)
 model = LlavaOnevisionForConditionalGeneration.from_pretrained(
@@ -60,14 +68,15 @@ model = LlavaOnevisionForConditionalGeneration.from_pretrained(
 model.eval()
 # Make sure model and processor are loaded before being potentially used in generate_inner if it were called
 # model = Idefics3ForConditionalGeneration.from_pretrained(model_id, **model_args).to(DEVICE)
+
 processor = AutoProcessor.from_pretrained(model_id)
 
 # Configure image processor size
 # This can consume significant VRAM. Ensure it's intended.
 if hasattr(processor.image_processor, 'size') and isinstance(processor.image_processor.size, dict):
-    if 'longest_edge' in processor.image_processor.size:
-        print('Setting image processor longest_edge to 2048')
-        processor.image_processor.size['longest_edge'] = 512 * 4
+    # if 'longest_edge' in processor.image_processor.size:
+    #     print('Setting image processor longest_edge to 2048')
+        # processor.image_processor.size['longest_edge'] = 512 * 4
     processor.tokenizer.padding_side = 'left'
 else:
     print(

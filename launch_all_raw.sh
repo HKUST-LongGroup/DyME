@@ -6,21 +6,21 @@ PROJECT_PATH="/path/to/code/DyME"
 #TRAIN_SCRIPT="main_rebuttal"
 #SCRIPT_ARGS="--mode grpo --config llavacot"
 
-#TRAIN_SCRIPT="main"
-#SCRIPT_ARGS="--config llavacot"
+TRAIN_SCRIPT="main"
+SCRIPT_ARGS="--config norm"
 
-TRAIN_SCRIPT="main_change"
-SCRIPT_ARGS="--config change"
+#TRAIN_SCRIPT="main_change"
+#SCRIPT_ARGS="--config change"
 # 节点列表 (根据您的hostfile整理)
 readonly WORKER_HOSTS=(
 #    "xx.xx.xx.xx"
+#    "xx.xx.xx.xx"
+#    "xx.xx.xx.xx"
     "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
+#    "xx.xx.xx.xx"
+#    "xx.xx.xx.xx"
+#    "xx.xx.xx.xx"
+#    "xx.xx.xx.xx"
 )
 
 # ... (保留您的环境变量设置 ENV_SETUP_CMDS) ...
