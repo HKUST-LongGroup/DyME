@@ -13,14 +13,7 @@ SCRIPT_ARGS="--config norm"
 #SCRIPT_ARGS="--config change"
 # 节点列表 (根据您的hostfile整理)
 readonly WORKER_HOSTS=(
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
     "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
 )
 
 # ... (保留您的环境变量设置 ENV_SETUP_CMDS) ...

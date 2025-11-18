@@ -3,7 +3,6 @@ import torch
 
 # ====== Model Configuration ======
 MODEL_CONFIG = {
-    # "pretrained_model_path": "/path/to/sft-llavaov-chart/checkpoint-400",  # two-stage grpo
     "pretrained_model_path": "llava-hf/llava-onevision-qwen2-0.5b-ov-hf",  # two-stage grpo
     "use_flash_attention_2": True,
     "torch_dtype": "bfloat16",
@@ -95,7 +94,6 @@ CLIENT_CONFIG = {
 
 # ====== Dataset Configuration ======
 DATASET_CONFIG = {
-    # "train_dataset": "/chartqa_output/json/train_new_prerefine.json",  # 训练数据路径
     "train_dataset": "/path/to/data/chartqa_output/json/train_new_prerefine.json",
     # 训练数据路径
     "eval_dataset": "HuggingFaceM4/ChartQA",  # 验证数据路径

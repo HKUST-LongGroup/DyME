@@ -6,14 +6,7 @@ set -e
 # --- 用户配置区 ---
 # 确保这个列表和你的 launch_all.sh 脚本完全一致
 readonly WORKER_HOSTS=(
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
     "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
-#    "xx.xx.xx.xx"
 )
 # 您的登录用户名
 readonly REMOTE_USER="root"
