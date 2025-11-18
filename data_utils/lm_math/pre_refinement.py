@@ -31,7 +31,6 @@ Conclusion: [State the final answer clearly.]
             raise ValueError(f"Client type '{CLIENT_CONFIG['client_type']}' not supported.")
 
     def refine_hint(self, question: str, hint: str, reference_answer: str, task: str):
-        # ... 此处方法体与之前完全相同，省略以保持简洁 ...
         if not hint:
             return hint
         system_prompt = None

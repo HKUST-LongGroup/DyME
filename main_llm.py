@@ -57,7 +57,7 @@ def setup_accelerator_and_wandb(bf16) -> Accelerator:
     Returns:
         Accelerator: The configured accelerator instance.
     """
-    wandb.login(key="YOUR_WANDB_API_KEY")
+    wandb.login(key="YOUR_WANDB_API")
     if bf16:
         accelerator = Accelerator(mixed_precision="bf16", log_with="wandb")
     else:
