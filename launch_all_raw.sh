@@ -8,13 +8,13 @@ SCRIPT_ARGS="--mode grpo"
 
 # 节点列表 (根据您的hostfile整理)
 WORKER_HOSTS=(
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
-    "xx.xx.xx.xx"
+    "XX,XX,XX,XX "
+    "XX,XX,XX,XX "
+    "XX,XX,XX,XX "
+    "XX,XX,XX,XX "
+    "XX,XX,XX,XX "
+    "XX,XX,XX,XX "
+    "XX,XX,XX,XX "
 )
 
 # ... (保留您的环境变量设置 ENV_SETUP_CMDS) ...
@@ -80,7 +80,6 @@ for HOST in "${WORKER_HOSTS[@]}"; do
     ssh ${REMOTE_USER}@${HOST} "pip install -r ${PROJECT_PATH}/requirements.txt;http_proxy='YOUR_PROXY' https_proxy='YOUR_PROXY' python -m spacy download en_core_web_sm" &
 done
 
-#;http_proxy='YOUR_PROXY' https_proxy='YOUR_PROXY' python -m spacy download en_core_web_sm
 
 # 3. 等待所有后台任务（包括本地和所有远程的）全部完成
 echo "等待所有安装任务完成..."
