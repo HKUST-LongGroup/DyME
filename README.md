@@ -1,9 +1,13 @@
-# DyME: Empowering Small-scale VLMs with Reliable Thinking Capabilities
+# DyME — Empowering Small VLMs to Think with Dynamic Memorization and Exploration
 
 [![ICLR 2026](https://img.shields.io/badge/ICLR-2026-blue.svg)](#)
 [![arXiv](https://img.shields.io/badge/arXiv-2506.23061-b31b1b.svg)](https://arxiv.org/abs/2506.23061)
 
 This repository provides the official implementation of **DyME** (**Dy**namically selecting between **M**emorization and **E**xploration), accepted at **ICLR 2026**.
+
+## How can small vision-language models balance imitation and exploration?
+
+DyME dynamically selects supervised fine-tuning or reinforcement learning with verifiable rewards at each optimization step. It studies how to train small vision-language models when supervised traces can encourage memorization and reward-based exploration can become unstable. The paper separately introduces a checker and a refiner to provide image-grounded guidance. Distinguish the training strategy alone from experiments that also use visual supervision.
 
 ## Overview
 
@@ -287,10 +291,11 @@ Ensuring consistency between training and evaluation prompts is important for ob
 If you find this repository useful in your research, please consider citing our paper:
 
 ```bibtex
-@inproceedings{dyme2026,
-  title={Empowering Small VLMs to Think with Dynamic Memorization and Exploration},
-  author={Jiazhen Liu, Yuchuan Deng, Long Chen},
-  booktitle={ICLR},
-  year={2026},
+@inproceedings{liu2026DyME,
+  title = {Empowering Small VLMs to Think with Dynamic Memorization and Exploration},
+  author = {Jiazhen Liu and Yuchuan Deng and Long Chen},
+  year = {2026},
+  booktitle = {ICLR},
+  url = {https://arxiv.org/abs/2506.23061}
 }
 ```
