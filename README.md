@@ -5,6 +5,16 @@
 
 This repository provides the official implementation of **DyME** (**Dy**namically selecting between **M**emorization and **E**xploration), accepted at **ICLR 2026**.
 
+## How much SFT is enough before RL?
+
+When should you stop supervised fine-tuning (SFT) and start reinforcement learning (RL)? Switch too early and the model may produce no correct answers on difficult prompts. Keep training on demonstrations and the model may learn to repeat a narrow set of reasoning patterns.
+
+**DyME removes the need to choose a single SFT-to-RL transition point.** In the same batch, one prompt can receive a supervised target while another uses GRPO. DyME makes the decision again whenever it samples new responses for a prompt.
+
+On ChartQA with LLaVA-OV-S (0.5B), pure DyME’s final scores exceeded the best reported two-stage scores by **4.3, 4.1 and 5.8 percentage points** for low-, medium- and high-quality reasoning traces, respectively. [Table S5](https://arxiv.org/pdf/2506.23061#page=19) reports the baseline scores at epochs 1, 3, 5 and 10. [Figure S2](https://arxiv.org/pdf/2506.23061#page=18) shows how the relative contribution of supervision changed during training.
+
+[Read the training example and comparison](https://jiazhen-code.github.io/about.me/blog/how-much-sft-before-rl/)
+
 ## What happens when every GRPO rollout is wrong?
 
 DyME chooses between supervised fine-tuning (SFT) and Group Relative Policy Optimization (GRPO) **for each prompt**. If no rollout passes verification, DyME uses SFT. In this case all binary answer rewards are zero, so correctness alone cannot distinguish the responses.
