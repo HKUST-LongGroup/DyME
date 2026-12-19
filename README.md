@@ -5,18 +5,17 @@
 
 This repository provides the official implementation of **DyME** (**Dy**namically selecting between **M**emorization and **E**xploration), accepted at **ICLR 2026**.
 
-## How can small vision-language models balance imitation and exploration?
+## What happens when every GRPO rollout is wrong?
 
-DyME dynamically selects supervised fine-tuning or reinforcement learning with verifiable rewards at each optimization step. It studies how to train small vision-language models when supervised traces can encourage memorization and reward-based exploration can become unstable. The paper separately introduces a checker and a refiner to provide image-grounded guidance. Distinguish the training strategy alone from experiments that also use visual supervision.
+DyME chooses between supervised fine-tuning (SFT) and Group Relative Policy Optimization (GRPO) **for each prompt**. If no rollout passes verification, DyME uses SFT. In this case all binary answer rewards are zero, so correctness alone cannot distinguish the responses.
 
-## Overview
+| Verified answers for one prompt | Training behavior |
+| --- | --- |
+| None | Use a supervised target for this prompt. |
+| Some, but not all | Use GRPO to learn from differences among the sampled responses. |
+| All | DyME selects GRPO. The released trainer sets the advantages for this group to zero. |
 
-Small-scale Vision-Language Models (SVLMs) are highly suited for proprietary tasks, but equipping them with reasoning and thinking capabilities remains challenging. Traditional Supervised Fine-Tuning (SFT) can force memorization of pseudo thinking traces, while Reinforcement Learning with Verifiable Reward (RLVR) often leads to unstable exploration (advantage collapse) due to limited model capacity.
-
-**DyME** is a novel training paradigm that dynamically synergizes SFT and RLVR. At each optimization step, DyME dynamically selects between Memorization (via SFT) and Exploration (via RLVR), ensuring every update contributes to an optimal trade-off. To further enhance this, we introduce a **Visual Supervision mechanism** (a visual checker and refiner) to inject dynamically enhanced, image-grounded guidance during training. 
-
-Extensive experiments show that DyME delivers substantial performance improvements, establishing it as a robust strategy for stabilizing SVLM learning.
-
+[Equation (6)](https://arxiv.org/pdf/2506.23061#page=5) gives the switching rule. The [released trainer](https://github.com/HKUST-LongGroup/DyME/blob/f45396cc368f5b6c9a536816ff8fccb956bd42a3/trainer/DyMETrainer.py#L652-L699) implements the three cases above. The full model adds a visual checker and refiner for image-grounded supervision. [Table 1(b)](https://arxiv.org/pdf/2506.23061#page=8) evaluates the switch in **pure DyME**.
 
 ## Repository Structure
 
