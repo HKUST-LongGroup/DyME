@@ -219,7 +219,8 @@ if task == 'chart':
                 if not parsed_pred_answer.strip():
                     parsed_pred_answer = full_pred_text  # Fallback to full prediction if parsed answer is empty
 
-                score = eval_one_chart(parsed_pred_answer, ground_truth_answer)  # nlp object is global
+                # Predictions lose trailing periods above; strip the label the same way.
+                score = eval_one_chart(parsed_pred_answer, ground_truth_answer.strip().strip('.'))
                 dt_record_local['res'].append(score)
 
                 # (Optional) Main process prints a few prediction details
