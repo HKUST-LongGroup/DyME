@@ -230,7 +230,8 @@ def eval_one_chart(
     reference_answer = reference_answer.lower().replace(answer_flag, '')
     if answer_flag not in model_answer.lower():
         # If the answer is not in the model answer, we can use the relaxed correctness.
-        return relaxed_correctness(model_answer, reference_answer, max_relative_change)
+        return relaxed_correctness(target=reference_answer, prediction=model_answer,
+                                   max_relative_change=max_relative_change)
     """Evaluate one chart."""
     # return relaxed_correctness(model_answer, reference_answer)
     evaluator = ExplicitPromptRelaxedCorrectness()
