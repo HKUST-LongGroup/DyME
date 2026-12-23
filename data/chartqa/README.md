@@ -10,6 +10,8 @@ Each file pairs ChartQA training questions with a reasoning trace in the `hint` 
 
 To count words, we split the `hint` field on whitespace and average over all entries in each file.
 
+The `human_or_machine` field marks where each question comes from in the official ChartQA train set: 0 for human-written questions, 1 for machine-generated ones. `data_utils/chart/data_collector.py` keeps only entries with 0. In our experiments, leaving out the machine-generated questions gave better results and faster training, so we recommend keeping this filter.
+
 ## Notes on the paper
 
 ### Section 4.1: trace lengths
