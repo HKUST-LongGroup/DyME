@@ -295,6 +295,12 @@ Before running evaluation, please open the corresponding evaluation script (for 
 
 Ensuring consistency between training and evaluation prompts is important for obtaining reliable results.
 
+### Reading the Output
+
+`eval_chartqa.py`, `eval_chartqa_qwen.py` and `eval_aokvqa.py` print a running accuracy after every batch. The progress-bar line printed right under `--- Final Report ---` can still show the running accuracy of the previous batch, e.g. `Global Acc: 0.xxxx (2480/2500)`. The final score is the `Current Global Mean Accuracy` line printed after `Global samples processed: 2500 / 2500`.
+
+The results in Supplementary Tables S2–S4 come from a very early version of this evaluation script, and some of them may leave out the last batch in this way. The effect on the results is small.
+
 ## Citation
 
 If you find this repository useful in your research, please consider citing our paper:
