@@ -166,17 +166,19 @@ if task == 'aokvqa':
             pbar = tqdm(total=len(eval_datasets_local), desc=f"Eval Proc {process_index}", dynamic_ncols=True)
 
         dt_record_local['res'] = []
-        num_local_batches = (len(eval_datasets_local) + BATCH_SIZE - 1) // BATCH_SIZE
+        # Every rank must join the same number of syncs below. With a per-rank count, ranks
+        # holding one item fewer can finish a batch early and leave the others waiting in
+        # all_gather_object (e.g. 2,500 items on 6 GPUs with BATCH_SIZE = 32: 14 vs. 13 batches).
+        max_local_items = (total_items + num_processes - 1) // num_processes
+        num_local_batches = (max_local_items + BATCH_SIZE - 1) // BATCH_SIZE
 
         for batch_idx_local in range(num_local_batches):
             start_idx = batch_idx_local * BATCH_SIZE
             end_idx = min((batch_idx_local + 1) * BATCH_SIZE, len(eval_datasets_local))
             current_batch_list = eval_datasets_local[start_idx:end_idx]
 
-            if not current_batch_list:
-                continue
-
-            batch_predictions_texts = run_kh_batch(current_batch_list)
+            # A rank that has run out of items skips generation but still joins the sync.
+            batch_predictions_texts = run_kh_batch(current_batch_list) if current_batch_list else []
 
             for item_idx_in_batch, full_pred_text in enumerate(batch_predictions_texts):
                 original_item = current_batch_list[item_idx_in_batch]
@@ -196,12 +198,6 @@ if task == 'aokvqa':
 
             is_last_local_batch = (batch_idx_local == num_local_batches - 1)
             should_sync_and_report = ((batch_idx_local + 1) % REPORT_INTERVAL_BATCHES == 0) or is_last_local_batch
-
-            if len(eval_datasets_local) == 0:
-                should_sync_and_report = False
-
-            if num_local_batches == 0 and is_last_local_batch:
-                should_sync_and_report = True
 
             if should_sync_and_report:
                 accelerator.wait_for_everyone()

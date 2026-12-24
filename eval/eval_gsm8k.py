@@ -171,6 +171,7 @@ if task == 'gsm8k':
         if not ground_truth_answer_full:
             continue
         eval_datasets_all_prepared.append({
+            'idx': len(eval_datasets_all_prepared),
             'model_input_text': raw_question,
             'answer': ground_truth_answer_full,
             'original_question': raw_question
@@ -214,7 +215,7 @@ if task == 'gsm8k':
                 pred_answer_clean = parse_prediction(full_pred_text)
 
                 score = 1.0 if gt_answer_clean == pred_answer_clean and gt_answer_clean != "" else 0.0
-                local_scores.append(score)
+                local_scores.append((original_item['idx'], score))
 
                 # For debugging, print only on the main process to avoid noisy output
                 if accelerator.is_main_process:
@@ -241,16 +242,19 @@ if task == 'gsm8k':
         if accelerator.is_main_process:
             print("\n--- Final Report ---")
 
-            # Flatten results from all processes into a single list
-            final_scores = [score for sublist in gathered_scores_list_of_lists for score in sublist]
+            # accelerate repeats items at the end so every rank gets the same number of batches;
+            # keep one score per item so the repeats are not counted twice.
+            score_by_idx = {}
+            for sublist in gathered_scores_list_of_lists:
+                for idx, score in sublist:
+                    score_by_idx.setdefault(idx, score)
+            final_scores = list(score_by_idx.values())
 
             total_samples_processed = len(final_scores)
 
             if total_samples_processed > 0:
                 final_accuracy = np.array(final_scores).mean()
                 print(f"Global samples processed: {total_samples_processed} / {total_items}")
-                # Note: Due to DistributedSampler, some samples may be dropped or duplicated
-                # to ensure even distribution, so processed count may not equal total_items exactly.
                 print(f"Final Global Mean Accuracy (EM): {final_accuracy:.4f}")
             else:
                 print("No scores were gathered from any process.")

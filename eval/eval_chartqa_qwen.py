@@ -176,17 +176,19 @@ if task == 'chart':
             pbar = tqdm(total=len(eval_datasets_local), desc=f"Eval Proc {process_index}", dynamic_ncols=True)
 
         dt_record_local['res'] = []
-        num_local_batches = (len(eval_datasets_local) + BATCH_SIZE - 1) // BATCH_SIZE
+        # Every rank must join the same number of syncs below. With a per-rank count, ranks
+        # holding one item fewer can finish a batch early and leave the others waiting in
+        # all_gather_object (e.g. 2,500 items on 6 GPUs with BATCH_SIZE = 32: 14 vs. 13 batches).
+        max_local_items = (total_items + num_processes - 1) // num_processes
+        num_local_batches = (max_local_items + BATCH_SIZE - 1) // BATCH_SIZE
 
         for batch_idx_local in range(num_local_batches):
             start_idx = batch_idx_local * BATCH_SIZE
             end_idx = min((batch_idx_local + 1) * BATCH_SIZE, len(eval_datasets_local))
             current_batch_list = eval_datasets_local[start_idx:end_idx]
 
-            if not current_batch_list:
-                continue
-
-            batch_predictions_texts = run_kh_batch(current_batch_list)
+            # A rank that has run out of items skips generation but still joins the sync.
+            batch_predictions_texts = run_kh_batch(current_batch_list) if current_batch_list else []
 
             for item_idx_in_batch, full_pred_text in enumerate(batch_predictions_texts):
                 original_item = current_batch_list[item_idx_in_batch]
@@ -196,7 +198,8 @@ if task == 'chart':
                 if not parsed_pred_answer.strip():
                     parsed_pred_answer = full_pred_text  # If parsed answer is empty, fall back to the full prediction
 
-                score = eval_one_chart(parsed_pred_answer, ground_truth_answer)  # nlp object is global
+                # Predictions lose trailing periods above; strip the label the same way.
+                score = eval_one_chart(parsed_pred_answer, ground_truth_answer.strip().strip('.'))
                 dt_record_local['res'].append(score)
 
                 # (Optional) Main process prints prediction details for a few samples
@@ -210,15 +213,6 @@ if task == 'chart':
             # Every REPORT_INTERVAL_BATCHES local batches, or on the last local batch of this process,
             # perform synchronization and reporting
             should_sync_and_report = ((batch_idx_local + 1) % REPORT_INTERVAL_BATCHES == 0) or is_last_local_batch
-
-            # Ensure that even if REPORT_INTERVAL_BATCHES is 1, we do not report when there is no data
-            # (e.g., len(eval_datasets_local) == 0)
-            if len(eval_datasets_local) == 0:  # If the current process has no data, skip reporting logic
-                should_sync_and_report = False  # Unless it is the last batch (num_local_batches == 0, loop does not run)
-                # If num_local_batches > 0, this check ensures we only report when data exists
-
-            if num_local_batches == 0 and is_last_local_batch:  # Special case: process has no data but must join final sync
-                should_sync_and_report = True
 
             if should_sync_and_report:
                 accelerator.wait_for_everyone()  # Wait for all processes to reach the sync point
